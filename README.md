@@ -2,7 +2,7 @@
 
 I run OddLab, a one-person company, and I write software by directing AI coding agents. When I took the screenshots on this page, 29 agent terminals were open. I work across a Windows PC and three Macs. My job is the part around them: deciding who does what, checking the output before it ships, and making sure the whole setup keeps working at 3 a.m.
 
-These are the three systems that came out of that work. The code is private. What follows is how each one works and what I have measured.
+Below are three systems that came out of that work, plus one I built at my day job. The code is private. What follows is how each one works and what I have measured.
 
 ## An operations layer for many agents
 
@@ -39,13 +39,14 @@ I needed to answer my agents from my phone. AllTerminal gives me one private lin
 
 The host process that owns the terminals never restarts, so an upgrade never kills a running agent. When an agent stops on a usage limit, AllTerminal moves it to another account and continues the same conversation. Releases are checked on a real iPhone. The architecture is in the [AllTerminal repository](https://github.com/moneyokey/allterminal).
 
-| From the hourly phone check, 1 to 8 Dec 2026 | Result |
+| Scorecard, 1 to 7 Dec 2026 | Result |
 |---|---|
-| Ctrl+C stops a running command | 119 of 119 runs |
-| Korean input arrives intact | 116 of 119 runs |
+| Ctrl+C stops a running command | 114 of 114 hourly runs |
+| Korean input arrives intact | 111 of 114 |
 | Typed key appears on screen (median) | 48 ms |
-| Session list on first open | 2.0 s median, 6.5 s at p95 (target 3 s, still open) |
-| Minutes the PC was unreachable, 1 to 7 Dec | 37 of 10,080 |
+| Session list on first open | 2.0 s median, 6.5 s at p95 (goal 3 s, not met yet) |
+| Agent chat round trip from the phone | 5 of 5 daily runs |
+| Checks passing | 3 of 8; the full scorecard is in the repository |
 
 ## CutLab
 
@@ -69,6 +70,15 @@ Each decision lives in one edit plan file, so changing a single cut rewrites tha
 | Engine modules | 185 |
 | Test files | 497 |
 | One lecture, transcript reused | about 3.5 to 4 minutes |
+
+## A production planner at my day job
+
+The production team at the company where I work schedules recording, editing and upload work. Collaborators keep their own spreadsheet in their own shorthand, and I did not want to make them change. The planner reads that sheet, the team calendar and chat requests without writing to any of them, turns each row into a card with an owner, hours and a deadline, and shows where one person is booked past a full day. A row it cannot read goes to a single review box; once someone answers, the answer is saved and later rows like it are read on their own. It refreshes every 15 minutes with plain scripts and no model calls, and if a source fails it keeps the last good result and says how old it is.
+
+| Measure | Value |
+|---|---|
+| Commits | 2,802 on the first version since 15 Apr 2026, 438 on the rewrite since 26 Oct |
+| Test files in the rewrite | 74 |
 
 ## What I would do with Grok
 
