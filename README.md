@@ -37,7 +37,7 @@ I needed to answer my agents from my phone. AllTerminal gives me one private lin
 
 <p align="center"><img src="https://github.com/moneyokey/allterminal/raw/main/docs/phone.png" width="260" alt="Session list on a phone"></p>
 
-The host process that keeps the terminals never restarts. An upgrade starts a new host beside it, and running agents stay where they are. When an agent stops on a usage limit, AllTerminal moves it to another account and continues the same conversation. Releases are checked on a real iPhone. The architecture is in the [AllTerminal repository](https://github.com/moneyokey/allterminal).
+The host process that keeps the terminals never restarts. An upgrade starts a new host beside it, and running agents stay where they are. When an agent stops on a usage limit, AllTerminal moves it to another account and continues the same conversation. Releases are checked on a real iPhone. I use it every day and keep building it: 197 commits in the week to 6 December, most of them fixes for things that got in my way on the phone. The architecture and the full scorecard are in the [AllTerminal repository](https://github.com/moneyokey/allterminal).
 
 | Scorecard, 1 to 7 Dec 2026 | Result |
 |---|---|
