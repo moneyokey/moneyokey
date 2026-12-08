@@ -2,7 +2,7 @@
 
 **I direct a fleet of AI agents and build the systems they run on.**
 
-I work at a startup, and outside of it I build my own tools with AI coding agents. Instead of one assistant, I run many: they write and test code, edit video, and keep scheduled jobs going while I'm away. My part is the engineering around them: how work is split, how output is verified, and how the system recovers when one of them fails.
+I build at [OddLab](mailto:oddlab.official@gmail.com), my own small company, and make my own tools with AI coding agents. Instead of one assistant, I run many: they write and test code, edit video, and keep scheduled jobs going while I'm away. My part is the engineering around them: how work is split, how output is verified, and how the system recovers when one of them fails.
 
 Three systems I designed and use every day are below. Their source is private, so each section covers the problem, the architecture, the design decisions, and what has been measured.
 
@@ -80,5 +80,21 @@ flowchart LR
 **Measured.** 185 engine modules and 497 test files. About 3.5 to 4 minutes to process one lecture when its transcript is reused.
 
 ---
+
+## More things I've built
+
+| Project | What it does |
+|---|---|
+| CrashWhy | Finds why a Windows PC crashed or restarted, with an English product site and checksummed downloads |
+| Shotrail | Screen capture that freezes the moment you press, so open menus stay in the shot; recordings auto-zoom where you click and export to MP4 or GIF |
+| iPhone control | Lets an AI agent operate a real iPhone: tap, type and read the screen |
+| Photo Director AI | Prototype that decides how to retouch portraits so they don't look AI-edited, built for batches of 999 photos |
+| STONEGRID | Site-management proof of concept for an interior materials company: 44 of 45 requested features delivered, 229 visits behind a password gate |
+| Mind Log | Sorts a messy journal into facts, thoughts, feelings and to-dos, and marks which conclusions are evidence and which are AI inference |
+| TermRelay | Opens terminal windows in 2×2 or 3×3 grids and starts AI tools in them, on Windows and Mac |
+
+---
+
+**Contact.** oddlab.official@gmail.com
 
 **Next.** Add Grok as a first-class worker in the operations system and in AllTerminal, alongside the agents I use today.
