@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/oddlab-dark.png">
+  <img src="assets/oddlab-light.png" width="320" alt="OddLab">
+</picture>
+
 # Hyunje Choi
 
 I run OddLab, a one-person company, and I write software by directing AI coding agents. When I took the screenshots on this page, 29 agent terminals were open. I work across a Windows PC and three Macs. My job is the part around them. I decide who does what and check the output before it goes out. The setup also has to keep working at 3 a.m. while I sleep.
@@ -89,3 +94,5 @@ I'm applying to Grok for Builders with three concrete uses in mind.
 3. Grok Build would join the roster as a coding worker. AllTerminal can already start any agent on any machine and hand a conversation from one agent to another, so adding Grok is a small change.
 
 Contact: oddlab.official@gmail.com
+
+Text and images © 2026 OddLab. All rights reserved.
