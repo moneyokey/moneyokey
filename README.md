@@ -1,100 +1,81 @@
 # Hyunje Choi
 
-**I direct a fleet of AI agents and build the systems they run on.**
+I run OddLab, a one-person company, and I write software by directing AI coding agents. When I took the screenshots on this page, 29 agent terminals were open. I work across a Windows PC and three Macs. My job is the part around them: deciding who does what, checking the output before it ships, and making sure the whole setup keeps working at 3 a.m.
 
-I build at [OddLab](mailto:oddlab.official@gmail.com), my own small company, and make my own tools with AI coding agents. Instead of one assistant, I run many: they write and test code, edit video, and keep scheduled jobs going while I'm away. My part is the engineering around them: how work is split, how output is verified, and how the system recovers when one of them fails.
+These are the three systems that came out of that work. The code is private. What follows is how each one works and what I have measured.
 
-Three systems I designed and use every day are below. Their source is private, so each section covers the problem, the architecture, the design decisions, and what has been measured.
+## An operations layer for many agents
 
-| System | What it is | Commits | Tests |
-|---|---|---|---|
-| [AI operations system](#1-ai-operations-system) | Control layer for a fleet of agents | 7,441 | 721 test files |
-| [AllTerminal](https://github.com/moneyokey/allterminal) | Every terminal on every machine, from a phone | 1,992 | 497 test files |
-| [CutLab](#3-cutlab) | AI video editor inside Premiere Pro | 1,256 | 497 test files |
-
----
-
-## 1. AI operations system
-
-**Problem.** One AI assistant is easy. Twenty running in parallel aren't: they hit usage limits, drift from rules that exist only in a document, and fail at night when nobody is watching.
-
-**What I built.** A control layer that routes each job to the right worker, verifies the result before it counts as done, and runs scheduled work on an always-on server.
+Every job goes through one conductor. It picks a worker by role (planning, coding, chores, checked coding), runs the work on a subscription model, a free model or a local Qwen, and only marks the job done after a check reads the real result. Scheduled jobs run on an always-on server, and when one breaks it opens a task with an owner.
 
 ```mermaid
 flowchart LR
-  T[Task] --> C[Conductor]
-  C -->|by role| R{Roster}
-  R --> S[Subscription agents]
-  R --> F[Free-model router<br/>with budget guard]
-  R --> L[Local model]
-  S & F & L --> V[Verification<br/>tests and receipts]
+  T[Job] --> C[Conductor]
+  C --> R{Pick worker by role}
+  R --> S[Subscription agent]
+  R --> F[Free-model router]
+  R --> L[Local Qwen]
+  S --> V[Check against real output]
+  F --> V
+  L --> V
   V -->|pass| D[Done]
-  V -->|fail| B[Tracked task]
-  Cron[Scheduler] --> C
+  V -->|fail| B[Task with an owner]
 ```
 
-**Design decisions**
-- **Roles, not models.** Jobs are written against five roles (conductor, thinker, hands, chores, verified hands). Models move in and out of a 73-model roster without touching the jobs.
-- **Free first, fail closed.** Machine-checkable work goes to free models first. The router stops before a free quota runs out instead of falling through to paid usage.
-- **A rule only counts if a test reads it.** Repeated work becomes a reusable skill (247 so far), and every rule ships with a check against the real output, because rules that live only in documents went unread.
-- **Failures become work, not logs.** A scheduled job that breaks turns into a tracked task with an owner, instead of a line nobody reads.
+Here is a recent example. On 8 December a free provider began replying to busy periods with a Chinese "too many visitors" message. My lane manager read that as a dead model and dropped it for a week. The fix moved those failure decisions into one shared table that the lane manager and the grading job both read. A test now blocks any new lane file from counting errors on its own.
 
-**Measured.** 7,441 commits since August 2026, 2,906 of them in the last 30 days. Hundreds of scheduled jobs run on one always-on server.
+| Measure | Value |
+|---|---|
+| Commits | 7,441 since 4 Aug 2026, 2,906 in the last 30 days |
+| Reusable skills | 247, each with a check |
+| Test files | 721 |
+| Model roster | 73 models, from paid subscriptions to a local Qwen |
 
-## 2. [AllTerminal](https://github.com/moneyokey/allterminal)
+## AllTerminal
 
-**Problem.** My agents run in terminals on a Windows PC and several Macs. When one stops for approval or hits a usage limit, I need to answer it from wherever I am.
+I needed to answer my agents from my phone. AllTerminal gives me one private link that opens every live terminal on every machine I own, and what I type goes into the same process my desk is running.
 
-**What I built.** One private link that opens every live terminal on every machine, from a phone, a laptop or a desktop app. It's the same process, not a copy.
+<p align="center"><img src="https://github.com/moneyokey/allterminal/raw/main/docs/phone.png" width="260" alt="Session list on a phone"></p>
 
-**Design decisions**
-- **The process that owns the terminals is separate from the one that serves the UI.** Upgrades replace the server without killing a running agent.
-- **Usage-limit failover.** A stopped agent moves to an account with quota left and continues the same conversation.
-- **"Done" means it passed on a real phone.** Releases are checked on a real iPhone and in real Safari, and every failure a person actually hit counts against a daily target of zero.
+The host process that owns the terminals never restarts, so an upgrade never kills a running agent. When an agent stops on a usage limit, AllTerminal moves it to another account and continues the same conversation. Releases are checked on a real iPhone. The architecture is in the [AllTerminal repository](https://github.com/moneyokey/allterminal).
 
-**Measured.** Used daily since September 2026. 1,992 commits, about 166 a week over the last 12 weeks.
+| From the hourly phone check, 1 to 8 Dec 2026 | Result |
+|---|---|
+| Ctrl+C stops a running command | 119 of 119 runs |
+| Korean input arrives intact | 116 of 119 runs |
+| Typed key appears on screen (median) | 48 ms |
+| Session list on first open | 2.0 s median, 6.5 s at p95 (target 3 s, still open) |
+| Minutes the PC was unreachable, 1 to 7 Dec | 37 of 10,080 |
 
-## 3. CutLab
+## CutLab
 
-**Problem.** Editing long recordings is mostly repetitive judgment: what to cut, where chapters begin, what to tighten. Editors spend hours on it, and generic AI tools hand back a rendered file they can't adjust.
-
-**What I built.** A one-click editor inside Premiere Pro. It analyzes the material, proposes edits with the evidence behind each one, and once a person approves, builds a native Premiere sequence they can keep editing by hand.
+CutLab is a Premiere Pro panel that edits long recordings. It analyzes the recording, proposes cuts with the evidence for each, and after a person approves, writes a native Premiere sequence they can keep editing by hand.
 
 ```mermaid
 flowchart LR
-  M[Raw footage<br/>and materials] --> A[Analysis<br/>transcript, audio, content]
-  A --> P[Proposals<br/>with evidence]
-  P --> H{Editor decides}
-  H --> E[Edit plan<br/>one timeline file]
-  E --> Q[Native Premiere sequence]
-  Q --> X[Delivery render]
-  H -.fix one spot.-> E
+  M[Footage] --> A[Transcript, audio, content analysis]
+  A --> P[Proposed cuts with evidence]
+  P --> H{Editor approves}
+  H --> E[Edit plan file]
+  E --> Q[Premiere sequence]
+  Q --> X[Render]
+  H -. change one cut .-> E
 ```
 
-**Design decisions**
-- **One edit plan is the single source of truth.** Every decision lands in one timeline file, and the Premiere sequence is generated from it. A fix updates that one spot without rerunning the whole pipeline.
-- **Recipes, not one-off scripts.** Each kind of edit (a full lecture, trimming a live stream) is defined as its own recipe that the same engine runs.
-- **Agents can drive it, but only through the buttons.** An AI operates the panel through the same path as a person, and can't do anything the buttons can't.
-- **A cheaper model has to earn its place.** Every keep/cut decision is logged and scored on held-out speakers. A local model replaces the large one only after it measurably matches it.
+Each decision lives in one edit plan file, so changing a single cut rewrites that spot and skips the full pipeline. Every keep or cut call is logged and scored on speakers the model hasn't seen, and a cheaper local model can take over only after it matches the large one on those scores. An AI agent can drive the panel through the same actions as its buttons.
 
-**Measured.** 185 engine modules and 497 test files. About 3.5 to 4 minutes to process one lecture when its transcript is reused.
-
----
-
-## More things I've built
-
-| Project | What it does |
+| Measure | Value |
 |---|---|
-| CrashWhy | Finds why a Windows PC crashed or restarted, with an English product site and checksummed downloads |
-| Shotrail | Screen capture that freezes the moment you press, so open menus stay in the shot; recordings auto-zoom where you click and export to MP4 or GIF |
-| iPhone control | Lets an AI agent operate a real iPhone: tap, type and read the screen |
-| Photo Director AI | Prototype that decides how to retouch portraits so they don't look AI-edited, built for batches of 999 photos |
-| STONEGRID | Site-management proof of concept for an interior materials company: 44 of 45 requested features delivered, 229 visits behind a password gate |
-| Mind Log | Sorts a messy journal into facts, thoughts, feelings and to-dos, and marks which conclusions are evidence and which are AI inference |
-| TermRelay | Opens terminal windows in 2×2 or 3×3 grids and starts AI tools in them, on Windows and Mac |
+| Engine modules | 185 |
+| Test files | 497 |
+| One lecture, transcript reused | about 3.5 to 4 minutes |
 
----
+## What I would do with Grok
 
-**Contact.** oddlab.official@gmail.com
+I'm applying to Grok for Builders with three concrete uses in mind.
 
-**Next.** Add Grok as a first-class worker in the operations system and in AllTerminal, alongside the agents I use today.
+1. My operations layer tracks model releases and free offers, and most of that news breaks on X. Today I collect it by scraping, which keeps hitting rate limits. Grok reads X natively, so that pipeline could ask a model with live access.
+2. I already have agents from different model families review each other's work, because each family misses different things. Grok would add a family I don't have yet.
+3. Grok Build would join the roster as a coding worker. AllTerminal can already start any agent on any machine and hand a conversation from one agent to another, so adding Grok is a small change.
+
+Contact: oddlab.official@gmail.com
